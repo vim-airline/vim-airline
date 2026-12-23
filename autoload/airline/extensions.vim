@@ -20,7 +20,7 @@ function! s:ext.add_theme_func(name) dict
   call add(self._theme_funcrefs, function(a:name))
 endfunction
 
-let s:script_path = tolower(resolve(expand('<sfile>:p:h')))
+let s:script_path = tolower(resolve(fnamemodify(expand('<sfile>'), ':p:h')))
 
 let s:filetype_overrides = {
       \ 'coc-explorer':  [ 'CoC Explorer', '' ],
