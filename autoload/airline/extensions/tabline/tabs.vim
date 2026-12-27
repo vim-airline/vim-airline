@@ -5,7 +5,6 @@ scriptencoding utf-8
 
 let s:spc = g:airline_symbols.space
 let s:current_layout = []
-let s:current_modified = 0
 
 function! airline#extensions#tabline#tabs#off()
   augroup airline_tabline_tabs
@@ -31,16 +30,15 @@ function! airline#extensions#tabline#tabs#get()
   let curwin = winnr()
   let buffers = tabpagebuflist(curtab)
   " Splitting a window or moving between its views can leave the buffer unchanged.
-  let layout = [curtab, &columns, curwin, buffers]
+  let modified = g:airline_detect_modified ? map(copy(buffers), 'getbufvar(v:val, "&modified")') : []
+  let layout = [curtab, &columns, curwin, buffers, modified]
   try
     call airline#extensions#tabline#tabs#map_keys()
   catch
     " no-op
   endtry
   if layout == s:current_layout
-    if !g:airline_detect_modified || &modified == s:current_modified
-      return s:current_tabline
-    endif
+    return s:current_tabline
   endif
 
   let s:filtered_buflist =  airline#extensions#tabline#buflist#list()
@@ -63,7 +61,6 @@ function! airline#extensions#tabline#tabs#get()
           endif
         endfor
       endif
-      let s:current_modified = (group == 'airline_tabmod') ? 1 : 0
     endif
     return group
   endfunction
