@@ -12,6 +12,29 @@ Describe extensions_tabline.vim
     Assert Match(airline#extensions#tabline#get(), '%#airline_tabsel# %(%{airline#extensions#tabline#get_buffer_name(\d)}%) |%=%#airline_tabfill_to_airline_tabfill#%#airline_tabfill# buffers' )
   End
 
+  It highlights only the active split when two windows share a buffer
+    call airline#extensions#tabline#load_theme(g:airline#themes#dark#palette)
+    tabnew
+    try
+      setlocal bufhidden=wipe
+      file shared
+      call airline#extensions#tabline#buflist#invalidate()
+      let single = airline#extensions#tabline#get()
+      belowright split
+      Assert Match(airline#extensions#tabline#get(), '%#airline_tab_right#.*get_buffer_name(.*%#airline_tabsel_right#.*get_buffer_name(')
+      wincmd w
+      Assert Match(airline#extensions#tabline#get(), '%#airline_tabsel_right#.*get_buffer_name(.*%#airline_tab_right#.*get_buffer_name(')
+      close
+      Assert Equals(airline#extensions#tabline#get(), single)
+
+      call setline(1, 'modified')
+      belowright split
+      Assert Match(airline#extensions#tabline#get(), '%#airline_tabmod_unsel_right#.*%#airline_tabmod_right#')
+    finally
+      tabclose!
+    endtry
+  End
+
   It dblclick falls back to a normal double-click outside the tabline
     Assert Equals(airline#extensions#tabline#buffers#dblclick(), "\<2-LeftMouse>")
   End
