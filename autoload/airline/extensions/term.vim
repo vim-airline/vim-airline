@@ -26,12 +26,12 @@ function! airline#extensions#term#apply(...) abort
   if &buftype ==? 'terminal' || bufname(a:2.bufnr)[0] ==? '!'
     let sections = s:GetAirlineSection()
     let spc = g:airline_symbols.space
-    call a:1.add_section_spaced('airline_a', sections[0])
-    call a:1.add_section_spaced('airline_b', s:neoterm_id(a:2.bufnr))
-    call a:1.add_section('airline_term', spc.s:termname(a:2.bufnr))
+    call a:1.add_section_spaced('airline_a', get(w:, 'airline_section_a', sections[0]))
+    call a:1.add_section_spaced('airline_b', get(w:, 'airline_section_b', s:neoterm_id(a:2.bufnr)))
+    call a:1.add_section('airline_term', get(w:, 'airline_section_c', spc.s:termname(a:2.bufnr)))
     call a:1.split()
-    call a:1.add_section('airline_y', '')
-    call a:1.add_section_spaced('airline_z', sections[1])
+    call a:1.add_section('airline_y', get(w:, 'airline_section_y', ''))
+    call a:1.add_section_spaced('airline_z', get(w:, 'airline_section_z', sections[1]))
     return 1
   endif
 endfunction

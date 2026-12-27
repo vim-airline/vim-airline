@@ -30,6 +30,31 @@ Describe airline.vim
     Assert Match(airline#statusline(1), '%{airline#util#wrap(airline#parts#mode(),0)}%#airline_a#%#airline_a_bold#%{airline#util#wrap(airline#parts#mode(),0)}%#airline_a#')
   End
 
+  function! s:terminal_sections(...) abort
+    let w:airline_section_a = 'custom mode'
+    let w:airline_section_c = 'custom title'
+  endfunction
+
+  It keeps custom sections when returning to a terminal window
+    " Use the !name fallback so this also runs on Vim without +terminal.
+    new
+    try
+      setlocal bufhidden=wipe
+      execute 'file ' . fnameescape('!shell')
+      let b:neoterm_id = 7
+      call airline#add_statusline_funcref(function('s:terminal_sections'))
+      call airline#add_statusline_func('airline#extensions#term#apply')
+      wincmd p
+      wincmd p
+      let line = airline#statusline(winnr())
+      Assert Match(line, 'custom mode.*neoterm-7.*custom title')
+      Assert Match(line, '%#airline_term#')
+      Assert NotMatch(line, 'shell')
+    finally
+      close!
+    endtry
+  End
+
   It should remove funcrefs properly
     let c = len(g:airline_statusline_funcrefs)
     call airline#add_statusline_func('MyIgnoreFuncref')
