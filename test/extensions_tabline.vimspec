@@ -38,4 +38,27 @@ Describe extensions_tabline.vim
   It dblclick falls back to a normal double-click outside the tabline
     Assert Equals(airline#extensions#tabline#buffers#dblclick(), "\<2-LeftMouse>")
   End
+
+  It refreshes modified highlights when an inactive split changes
+    call airline#extensions#tabline#load_theme(g:airline#themes#dark#palette)
+    tabnew
+    try
+      setlocal bufhidden=wipe
+      file active-split
+      belowright new
+      setlocal bufhidden=wipe
+      file inactive-split
+      let inactive = bufnr('%')
+      wincmd p
+      call airline#extensions#tabline#buflist#invalidate()
+      let before = airline#extensions#tabline#get()
+      Assert NotMatch(before, '%#airline_tabmod_unsel_right#.*get_buffer_name(' . inactive . ')')
+      call setbufvar(inactive, '&modified', 1)
+      Assert Match(airline#extensions#tabline#get(), '%#airline_tabmod_unsel_right#.*get_buffer_name(' . inactive . ')')
+      call setbufvar(inactive, '&modified', 0)
+      Assert Equals(airline#extensions#tabline#get(), before)
+    finally
+      tabclose!
+    endtry
+  End
 End
