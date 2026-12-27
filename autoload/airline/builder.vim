@@ -155,9 +155,14 @@ endfunction
 function! s:get_separator(self, prev_group, group, side)
   if airline#builder#should_change_group(a:prev_group, a:group)
     return s:get_transitioned_separator(a:self, a:prev_group, a:group, a:side)
-  else
-    return a:side ? a:self._context.left_alt_sep : a:self._context.right_alt_sep
   endif
+
+  let sep = a:side ? a:self._context.left_alt_sep : a:self._context.right_alt_sep
+  " Window statuslines are cached across mode changes, when colors may diverge.
+  if has_key(a:self._context, 'winnr') && a:prev_group !=# a:group
+    return sep.'%#'.a:group.'#'
+  endif
+  return sep
 endfunction
 
 function! s:get_accented_line(self, group, contents)
