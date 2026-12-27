@@ -252,9 +252,9 @@ if !exists(":def") || !airline#util#has_vim9_script()
     return airline#extensions#tabline#builder#new(builder_context)
   endfunction
 
-  function! airline#extensions#tabline#group_of_bufnr(tab_bufs, bufnr)
-    let cur = bufnr('%')
-    if cur == a:bufnr
+  function! airline#extensions#tabline#group_of_bufnr(tab_bufs, bufnr, ...)
+    let selected = a:0 ? a:1 : a:bufnr == bufnr('%')
+    if selected
       if g:airline_detect_modified && getbufvar(a:bufnr, '&modified')
         let group = 'airline_tabmod'
       else
@@ -460,10 +460,9 @@ else
     return airline#extensions#tabline#builder#new(builder_context)
   enddef
 
-  def airline#extensions#tabline#group_of_bufnr(tab_bufs: list<number>, bufnr: number): string
-    var cur = bufnr('%')
+  def airline#extensions#tabline#group_of_bufnr(tab_bufs: list<number>, bufnr: number, selected = bufnr == bufnr('%')): string
     var group = ''
-    if cur == bufnr
+    if selected
       if g:airline_detect_modified && getbufvar(bufnr, '&modified')
         group = 'airline_tabmod'
       else
