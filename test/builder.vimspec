@@ -27,6 +27,22 @@ Describe builder.vim
     End
 
 
+    It should keep distinct groups in a cached statusline when colors match
+      highlight Foo1 ctermfg=1 ctermbg=2
+      highlight Foo2 ctermfg=1 ctermbg=2
+      let builder = airline#builder#new({'active': 1, 'winnr': winnr(),
+            \ 'left_alt_sep': ':', 'right_alt_sep': ';'})
+      call builder.add_section('Foo1', 'a')
+      call builder.add_section('Foo2', 'b')
+      call builder.add_section('Foo2', 'c')
+      call builder.split()
+      call builder.add_section('Foo2', 'y')
+      call builder.add_section('Foo1', 'z')
+      let stl = builder.build()
+      Assert Match(stl, '%#Foo1#a:%#Foo2#b:c')
+      Assert Match(stl, '%#Foo2#y;%#Foo1#z')
+    End
+
     It should switch highlight groups if foreground colors differ
       highlight Foo1 ctermfg=1 ctermbg=2
       highlight Foo2 ctermfg=2 ctermbg=2
