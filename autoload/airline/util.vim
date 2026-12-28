@@ -347,7 +347,8 @@ else
   enddef
 
   def airline#util#has_fugitive(): bool
-    return exists('*FugitiveHead')
+    # In a compiled function a global function is only found with "g:"
+    return exists('*g:FugitiveHead')
   enddef
 
   def airline#util#has_zhihu(): number
@@ -355,7 +356,7 @@ else
   enddef
 
   def airline#util#has_gina(): bool
-    return exists(':Gina') && v:version >= 800
+    return exists(':Gina') > 0 && v:version >= 800
   enddef
 
   def airline#util#has_lawrencium(): bool 
@@ -363,7 +364,7 @@ else
   enddef
 
   def airline#util#has_vcscommand(): bool 
-    return get(g:, 'airline#extensions#branch#use_vcscommand', 0) && exists('*VCSCommandGetStatusLine')
+    return get(g:, 'airline#extensions#branch#use_vcscommand', 0) && exists('*g:VCSCommandGetStatusLine')
   enddef
 
   def airline#util#has_custom_scm(): bool
