@@ -35,6 +35,12 @@ Describe extensions_tabline.vim
     endtry
   End
 
+  It keeps unselected tabs readable with the dark theme
+    call airline#extensions#tabline#load_theme(g:airline#themes#dark#palette)
+    Assert Equals(airline#highlighter#get_highlight('airline_tab')[2:3], ['255', '236'])
+    Assert Equals(airline#highlighter#get_highlight('airline_tab_right')[2:3], ['255', '236'])
+  End
+
   It dblclick falls back to a normal double-click outside the tabline
     Assert Equals(airline#extensions#tabline#buffers#dblclick(), "\<2-LeftMouse>")
   End

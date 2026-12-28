@@ -132,6 +132,16 @@ let g:airline#themes#dark#palette.inactive_modified = {
       \ 'airline_c': [ '#875faf' , '' , 97 , '' , '' ] ,
       \ }
 
+" Here we define the colors for the tabline.  Without this entry, a tab that is
+" not selected and a buffer shown in another window take the colors of an
+" inactive window, which are too dim to read in this theme.  So keep that
+" background and use the foreground color of section airline_b.
+let s:airline_tab = [ '#ffffff' , '#303030' , 255 , 236 ]
+let g:airline#themes#dark#palette.tabline = {
+      \ 'airline_tab':       s:airline_tab ,
+      \ 'airline_tab_right': s:airline_tab ,
+      \ }
+
 " For commandline mode, we use the colors from normal mode, except the mode
 " indicator should be colored differently, e.g. light green
 let s:airline_a_commandline = [ '#00005f' , '#00d700' , 17  , 40 ]
