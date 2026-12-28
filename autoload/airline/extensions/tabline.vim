@@ -417,8 +417,8 @@ else
   def airline#extensions#tabline#title(n: number): string
     var title = ''
     if get(g:, 'airline#extensions#taboo#enabled', 1) &&
-      get(g:, 'loaded_taboo', 0) && exists("*TabooTabTitle")
-      title = call("TabooTabTitle", [n])
+      get(g:, 'loaded_taboo', 0) && exists("*g:TabooTabTitle")
+      title = call("g:TabooTabTitle", [n])
     endif
 
     if empty(title)
@@ -426,6 +426,10 @@ else
     endif
 
     var formatter = get(g:, 'airline#extensions#tabline#tabtitle_formatter', '')
+    if !empty(formatter) && !exists("*" .. formatter)
+      # In a compiled function a global function is only found with "g:"
+      formatter = 'g:' .. formatter
+    endif
     if empty(title) && !empty(formatter) && exists("*" .. formatter)
       title = call(formatter, [n])
     endif
