@@ -149,6 +149,14 @@ function! airline#update_statusline()
   let range = filter(range(1, winnr('$')), 'v:val != winnr()')
   " create inactive statusline
   call airline#update_statusline_inactive(range)
+  call airline#update_statusline_active()
+endfunction
+
+" Update the statusline of the current window only
+function! airline#update_statusline_active() abort
+  if airline#util#stl_disabled(winnr()) || airline#util#is_popup_window(winnr())
+    return
+  endif
 
   unlet! w:airline_render_left w:airline_render_right
   exe 'unlet! ' 'w:airline_section_'. join(s:sections, ' w:airline_section_')
