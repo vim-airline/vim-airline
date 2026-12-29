@@ -55,6 +55,48 @@ Describe airline.vim
     endtry
   End
 
+  function! s:remember_filetype(...) abort
+    let b:remembered_filetype = &filetype
+  endfunction
+
+  It keeps the cursor window active when a buffer in another window gets a filetype
+    if !exists('*timer_start')
+      Skip Requires timers
+    endif
+    new
+    try
+      setlocal bufhidden=wipe
+      let other = bufnr('%')
+      call airline#add_statusline_funcref(function('s:remember_filetype'))
+      wincmd p
+      call setbufvar(other, '&filetype', 'python')
+      Assert Equals(getwinvar(bufwinnr(other), 'airline_active'), 0)
+      Assert Equals(w:airline_active, 1)
+      Assert Equals(getbufvar(other, 'remembered_filetype'), 'python')
+    finally
+      wincmd p
+      close!
+    endtry
+  End
+
+  It makes a window active that was entered without autocommands
+    if !exists('*timer_start')
+      Skip Requires timers
+    endif
+    new
+    try
+      setlocal bufhidden=wipe
+      wincmd p
+      noautocmd wincmd p
+      setlocal filetype=python
+      sleep 10m
+      Assert Equals(w:airline_active, 1)
+      Assert Equals(getwinvar(winnr('#'), 'airline_active'), 0)
+    finally
+      close!
+    endtry
+  End
+
   It should remove funcrefs properly
     let c = len(g:airline_statusline_funcrefs)
     call airline#add_statusline_func('MyIgnoreFuncref')

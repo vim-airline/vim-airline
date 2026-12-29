@@ -49,6 +49,24 @@ endfunction
 
 let s:active_winnr = -1
 
+function! s:is_other_window_active()
+  if airline#util#getwinvar(winnr(), 'airline_active', 1)
+    return 0
+  endif
+  for nr in range(1, winnr('$'))
+    if airline#util#getwinvar(nr, 'airline_active', 0)
+      return 1
+    endif
+  endfor
+  return 0
+endfunction
+
+function! s:check_active_window(...)
+  if exists('#airline') && s:is_other_window_active()
+    call s:on_window_changed('Timer')
+  endif
+endfunction
+
 function! s:on_window_changed(event)
   " don't trigger for Vim popup windows
   if &buftype is# 'popup'
@@ -57,6 +75,18 @@ function! s:on_window_changed(event)
 
   if pumvisible() && (!&previewwindow || g:airline_exclude_preview)
     " do not trigger for previewwindows
+    return
+  endif
+
+  if (a:event ==# 'FileType' || a:event ==# 'BufWinEnter')
+        \ && exists('*timer_start') && s:is_other_window_active()
+    " Vim also triggers these for a buffer in another window, e.g. when
+    " setqflist() refills the quickfix window, and does not tell us when it
+    " returns to the window with the cursor. Only refresh this window and
+    " check once Vim is idle whether the cursor has really moved here.
+    call airline#update_statusline_active()
+    call airline#update_statusline_inactive([winnr()])
+    call timer_start(0, function('s:check_active_window'))
     return
   endif
 
